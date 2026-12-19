@@ -12,6 +12,7 @@ Feature updates by date, newest first.
 - New name and look: **StatWeaver**, with a new logo and favicon.
 - English and Chinese READMEs, and this changelog.
 - Design for the upcoming **Peers** page: most-met teammates and opponents, and how strong each one is.
+- Design for the upcoming **weekly report** (with a weekly notification in the extension) and **share card** image.
 
 ### Changed
 - The OpenDota API key field now says it raises rate limits and does not unlock private accounts.
