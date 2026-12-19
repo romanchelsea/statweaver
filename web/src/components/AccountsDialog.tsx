@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { StratzTokenField } from '@/components/StratzTokenField';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -8,13 +9,14 @@ import { useSync } from '@/hooks/useSync';
 import { db } from '@/lib/db';
 import { addAccounts, useSettings } from '@/lib/settings';
 import { removeAccountData } from '@/lib/sync';
+import { supportsStratz, tokenStore } from '@/platform';
 
 export const INVALID_HINT =
   'Use a Steam64 ID, Steam32 ID, or a steamcommunity.com/profiles/… / opendota.com/players/… link. Vanity URLs (/id/name) are not supported.';
 
 export function AccountsDialog({ open, onOpenChange }: { open: boolean; onOpenChange(open: boolean): void }) {
   const { settings, update } = useSettings();
-  const { syncAll } = useSync();
+  const { syncAll, states } = useSync();
   const [text, setText] = useState('');
   const [invalid, setInvalid] = useState<string[]>([]);
 
@@ -35,6 +37,7 @@ export function AccountsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       selected: settings.selected.filter((a) => a !== id),
     });
     await removeAccountData(db, id);
+    await tokenStore.remove(id);
   }
 
   return (
@@ -67,13 +70,16 @@ export function AccountsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             </div>
           ) : null}
         </div>
-        <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto">
+        <ul className={`flex flex-col gap-1 overflow-y-auto ${supportsStratz ? 'max-h-96' : 'max-h-60'}`}>
           {settings.accounts.map((id) => (
-            <li key={id} className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-1.5 text-sm transition-colors hover:bg-muted/60">
-              <span className="font-mono">{id}</span>
-              <Button variant="ghost" size="sm" aria-label={`Remove ${id}`} onClick={() => void onRemove(id)}>
-                Remove
-              </Button>
+            <li key={id} className="rounded-lg border bg-muted/30 px-3 py-1.5 text-sm transition-colors hover:bg-muted/60">
+              <div className="flex items-center justify-between">
+                <span className="font-mono">{id}</span>
+                <Button variant="ghost" size="sm" aria-label={`Remove ${id}`} onClick={() => void onRemove(id)}>
+                  Remove
+                </Button>
+              </div>
+              {supportsStratz ? <StratzTokenField accountId={id} status={states[id]?.status} /> : null}
             </li>
           ))}
         </ul>
@@ -88,6 +94,7 @@ export function AccountsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             value={settings.apiKey}
             onChange={(e) => update({ ...settings, apiKey: e.target.value })}
           />
+          <p className="text-xs text-muted-foreground">Raises OpenDota rate limits. Does not unlock private accounts.</p>
         </div>
       </DialogContent>
     </Dialog>

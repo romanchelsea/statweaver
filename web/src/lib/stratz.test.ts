@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createStratzClient, StratzAuthError, StratzError } from './stratz';
+import { createStratzClient, StratzAuthError, StratzError, verifyToken } from './stratz';
 
 const TOKEN = 'tok-secret-123';
 const json = (status: number, body: unknown) =>
@@ -92,5 +92,34 @@ describe('createStratzClient', () => {
       expect(String(e)).not.toContain(TOKEN);
       expect(JSON.stringify(e)).not.toContain(TOKEN);
     }
+  });
+});
+
+describe('verifyToken', () => {
+  const fetchOf = (r: Response | Error) =>
+    vi.fn<(url: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () =>
+      r instanceof Error ? Promise.reject(r) : r,
+    );
+
+  it('returns the name and match count STRATZ sees for the account', async () => {
+    const f = fetchOf(json(200, { data: { player: { steamAccount: { name: 'Owner' }, matchCount: 42 } } }));
+    await expect(verifyToken(TOKEN, '123', f)).resolves.toEqual({ ok: true, name: 'Owner', matchCount: 42 });
+    expect(JSON.parse(String(f.mock.calls[0][1]?.body)).variables).toEqual({ id: 123 });
+  });
+
+  it('treats a missing player as zero matches', async () => {
+    const f = fetchOf(json(200, { data: { player: null } }));
+    await expect(verifyToken(TOKEN, '123', f)).resolves.toEqual({ ok: true, name: null, matchCount: 0 });
+  });
+
+  it('reports a rejected token as invalid', async () => {
+    await expect(verifyToken(TOKEN, '123', fetchOf(json(401, {})))).resolves.toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('reports a failed request as a network problem', async () => {
+    await expect(verifyToken(TOKEN, '123', fetchOf(new TypeError('Failed to fetch')))).resolves.toEqual({
+      ok: false,
+      reason: 'network',
+    });
   });
 });

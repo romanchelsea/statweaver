@@ -30,4 +30,10 @@ describe('AccountsDialog', () => {
     expect(screen.getAllByRole('button', { name: /^Remove/ })).toHaveLength(1);
     expect(removeAccountData).toHaveBeenCalled();
   });
+
+  it('has no STRATZ token field on the website and explains the OpenDota key', () => {
+    render(<AccountsDialog open onOpenChange={() => {}} />);
+    expect(screen.queryByText(/STRATZ token/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Raises OpenDota rate limits. Does not unlock private accounts.')).toBeInTheDocument();
+  });
 });

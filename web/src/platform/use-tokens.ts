@@ -26,6 +26,8 @@ export function createUseTokens(store: TokenStore): () => Record<AccountId, stri
       if (!listeners.size && unsubscribe) {
         unsubscribe();
         unsubscribe = null;
+        // Nobody is watching the store any more, so this copy can go stale: reload on the next subscribe.
+        snapshot = undefined;
       }
     };
   }

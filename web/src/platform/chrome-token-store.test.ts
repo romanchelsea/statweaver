@@ -62,4 +62,17 @@ describe('createUseTokens', () => {
     await act(() => store.set('2', 't2'));
     await waitFor(() => expect(result.current).toEqual({ '1': 't1', '2': 't2' }));
   });
+
+  it('does not show stale tokens after every subscriber has left', async () => {
+    const store = createChromeTokenStore(fakeArea());
+    await store.set('1', 't1');
+    const useTokens = createUseTokens(store);
+    const first = renderHook(() => useTokens());
+    await waitFor(() => expect(first.result.current).toEqual({ '1': 't1' }));
+    first.unmount();
+    await store.remove('1');
+    const second = renderHook(() => useTokens());
+    expect(second.result.current).not.toEqual({ '1': 't1' });
+    await waitFor(() => expect(second.result.current).toEqual({}));
+  });
 });
