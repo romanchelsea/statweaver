@@ -6,6 +6,8 @@ import { db, type SyncState } from '@/lib/db';
 import { createOpenDotaClient, type OpenDotaClient } from '@/lib/opendota';
 import { loadConstants, removeAccountData, syncAccount, type SyncStage } from '@/lib/sync';
 import { loadSettings } from '@/lib/settings';
+import { createStratzClient, type StratzClient } from '@/lib/stratz';
+import { tokenStore } from '@/platform';
 import type { AccountId } from '@/lib/types';
 
 // Module-level progress store so every component sees the same stages.
@@ -32,10 +34,22 @@ function getClient(apiKey: string): OpenDotaClient {
   return client;
 }
 
+// One client per token, so each token keeps its own pacing across syncs.
+const stratzClients = new Map<string, StratzClient>();
+function getStratz(token: string): StratzClient {
+  let c = stratzClients.get(token);
+  if (!c) {
+    c = createStratzClient({ token });
+    stratzClients.set(token, c);
+  }
+  return c;
+}
+
 export async function runSync(force: boolean): Promise<void> {
   // Re-read settings so accounts added just now are included.
   const { accounts, apiKey } = loadSettings();
   const c = getClient(apiKey);
+  const tokens = await tokenStore.get();
   running = true;
   emit();
   try {
@@ -50,6 +64,7 @@ export async function runSync(force: boolean): Promise<void> {
       if (!stillTracked(id)) continue;
       await syncAccount(id, {
         client: c,
+        stratz: tokens[id] ? getStratz(tokens[id]) : undefined,
         db,
         force,
         onStage: (s) => {
@@ -58,7 +73,10 @@ export async function runSync(force: boolean): Promise<void> {
         },
       });
       // Removed mid-sync: syncAccount may have written rows back after removeAccountData ran.
-      if (!stillTracked(id)) await removeAccountData(db, id);
+      if (!stillTracked(id)) {
+        await removeAccountData(db, id);
+        await tokenStore.remove(id);
+      }
       stages = { ...stages, [id]: undefined };
       emit();
     }

@@ -4,7 +4,7 @@ import type { AccountId, AccountProfile, MatchDetail, MatchRecord, MatchSummary 
 export interface SyncState {
   accountId: AccountId;
   lastSyncAt: number; // ms, 0 = never
-  status: 'ok' | 'private' | 'error';
+  status: 'ok' | 'private' | 'error' | 'token-expired';
   error?: string;
   profile: AccountProfile | null;
 }
