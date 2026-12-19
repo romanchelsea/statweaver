@@ -39,3 +39,17 @@ npm run build && npm start   # production check
 5. Click **Deploy**. After it finishes, open the URL and check the response headers include `content-security-policy`.
 
 Note: Vercel's Hobby plan is for personal, non-commercial use only.
+
+## Browser extension (Chrome, Edge, Brave)
+
+The same UI ships as a Manifest V3 extension that can also read private accounts from STRATZ. Each account's STRATZ token is entered in **Manage accounts** and stays in the extension's `chrome.storage.local`; it is never sent anywhere except `api.stratz.com`. Accounts without a token use OpenDota, like the website.
+
+```bash
+npm run build:ext   # builds .output/chrome-mv3
+npm run dev:ext     # rebuilds on change
+npm run zip:ext     # .output/web-<version>-chrome.zip for the Chrome Web Store / Edge Add-ons
+```
+
+To try it: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `web/.output/chrome-mv3`. Click the toolbar icon for the popup, or **Open Manta** for the full page.
+
+Code layout: extension entry points live in `extension/entrypoints/` (`app`, `popup`, `background`). Shared code imports host-specific pieces from `@/platform`, which resolves to `src/platform/next.tsx` for the website and tests and to `src/platform/extension.tsx` in `wxt.config.ts`.
