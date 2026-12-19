@@ -1,7 +1,5 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { RefreshCw } from 'lucide-react';
 import { AccountBar } from '@/components/AccountBar';
 import { AccountsDialog } from '@/components/AccountsDialog';
@@ -12,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useProfiles } from '@/hooks/useData';
 import { useSync } from '@/hooks/useSync';
 import { useSettings } from '@/lib/settings';
+import { Link, usePathname } from '@/platform';
 import { cn } from '@/lib/utils';
 
 const NAV = [

@@ -1,11 +1,17 @@
+import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
-  srcDir: '.',
-  entrypointsDir: 'extension/entrypoints',
+  // WXT always maps @ to srcDir, which matches the website's @/* -> src/*.
+  srcDir: 'src',
+  entrypointsDir: '../extension/entrypoints',
   publicDir: 'extension/public',
   modules: ['@wxt-dev/module-react'],
+  // Swap in the extension implementation of @/platform.
+  alias: {
+    '@/platform': path.resolve(__dirname, 'src/platform/extension.tsx'),
+  },
   manifest: {
     name: 'Manta',
     description: 'Every Dota 2 account you own, in one view, including private accounts via STRATZ.',
@@ -15,5 +21,7 @@ export default defineConfig({
       extension_pages: "script-src 'self'; object-src 'none'",
     },
   },
-  vite: () => ({ plugins: [tailwindcss()] }),
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
 });

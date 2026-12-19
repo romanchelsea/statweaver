@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "@/platform": ["./src/platform/next.tsx"],
       "@/*": ["./src/*"]
     }
   },
