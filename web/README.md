@@ -1,4 +1,4 @@
-# Manta (web)
+# StatWeaver (web)
 
 Every Dota 2 account you own, in one view.
 
@@ -50,6 +50,6 @@ npm run dev:ext     # rebuilds on change
 npm run zip:ext     # .output/web-<version>-chrome.zip for the Chrome Web Store / Edge Add-ons
 ```
 
-To try it: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `web/.output/chrome-mv3`. Click the toolbar icon for the popup, or **Open Manta** for the full page.
+To try it: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `web/.output/chrome-mv3`. Click the toolbar icon for the popup, or **Open StatWeaver** for the full page.
 
 Code layout: extension entry points live in `extension/entrypoints/` (`app`, `popup`, `background`). Shared code imports host-specific pieces from `@/platform`, which resolves to `src/platform/next.tsx` for the website and tests and to `src/platform/extension.tsx` in `wxt.config.ts`.

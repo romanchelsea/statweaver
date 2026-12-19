@@ -1,6 +1,6 @@
 'use client';
 import { RefreshCw } from 'lucide-react';
-import { MantaMark } from '@/components/Logo';
+import { BrandMark } from '@/components/Logo';
 import { ago } from '@/components/overview/format';
 import { Button } from '@/components/ui/button';
 import type { SyncState } from '@/lib/db';
@@ -29,8 +29,8 @@ export function PopupView({ accounts, states, latest, running, now, onOpen, onRe
   return (
     <div className="flex w-80 flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <MantaMark className="size-6 rounded-md" />
-        <span className="font-semibold">Manta</span>
+        <BrandMark className="size-6 rounded-md" />
+        <span className="font-semibold">StatWeaver</span>
         <Button variant="outline" size="sm" className="ml-auto" onClick={onRefresh} disabled={running}>
           <RefreshCw className={cn('size-4', running && 'animate-spin')} aria-hidden />
           Refresh
@@ -60,9 +60,9 @@ export function PopupView({ accounts, states, latest, running, now, onOpen, onRe
           })}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No accounts yet. Open Manta to add them.</p>
+        <p className="text-sm text-muted-foreground">No accounts yet. Open StatWeaver to add them.</p>
       )}
-      <Button onClick={onOpen}>Open Manta</Button>
+      <Button onClick={onOpen}>Open StatWeaver</Button>
     </div>
   );
 }

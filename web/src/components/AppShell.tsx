@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { AccountBar } from '@/components/AccountBar';
 import { AccountsDialog } from '@/components/AccountsDialog';
-import { MantaAxe, MantaMark } from '@/components/Logo';
+import { BrandLogo, BrandMark } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { TimeRangeSelect } from '@/components/TimeRangeSelect';
 import { Button } from '@/components/ui/button';
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!settings.accounts.length) {
     content = (
       <div className="flex flex-col items-center gap-4 py-24 text-center">
-        <MantaAxe className="size-24 drop-shadow-[0_8px_24px_rgb(139_92_246/0.35)]" />
+        <BrandLogo className="w-64 rounded-3xl shadow-[0_8px_32px_rgb(139_92_246/0.35)]" />
         <div>
           <p className="text-xl font-semibold">Add your Dota 2 accounts to get started.</p>
           <p className="mt-1 text-sm text-muted-foreground">See combined stats across all of them in one place.</p>
@@ -62,8 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="z-40 border-b md:sticky md:top-0 bg-background/70 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <MantaMark className="size-7 rounded-lg shadow-sm shadow-primary/40" />
-            <span className="text-lg">Manta</span>
+            <BrandMark className="size-7 rounded-lg shadow-sm shadow-primary/40" />
+            <span className="text-lg">StatWeaver</span>
             <span className="hidden text-xs font-normal text-muted-foreground xl:inline">every Dota 2 account you own, in one view</span>
           </Link>
           <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 md:order-none md:w-auto">

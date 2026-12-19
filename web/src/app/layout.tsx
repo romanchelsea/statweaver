@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Manta · Every Dota 2 account you own, in one view",
+  title: "StatWeaver · Every Dota 2 account you own, in one view",
   description: "Combined match statistics across all of your Dota 2 accounts, powered by OpenDota.",
 };
 

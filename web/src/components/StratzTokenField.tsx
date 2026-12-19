@@ -90,7 +90,7 @@ export function StratzTokenField({ accountId, status }: { accountId: AccountId; 
           <summary className="cursor-pointer">How do I get a token?</summary>
           <p className="mt-1">
             In another browser profile or a private window, log into stratz.com with Steam as this account, open
-            stratz.com/api and copy your token. It lets Manta read your STRATZ data, stays in this browser only, and
+            stratz.com/api and copy your token. It lets StatWeaver read your STRATZ data, stays in this browser only, and
             you can revoke it on stratz.com/api at any time.
           </p>
         </details>

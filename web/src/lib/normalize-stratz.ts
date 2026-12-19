@@ -1,4 +1,4 @@
-// Converts STRATZ GraphQL responses into Manta's records, reusing the OpenDota converters.
+// Converts STRATZ GraphQL responses into StatWeaver's records, reusing the OpenDota converters.
 // Queries, enum tables and field mapping follow the single-file panel (index.html).
 import { estimatePosition, toDetail, toSummary, type OdPlayerMatch } from '@/lib/normalize';
 import type { AccountId, AccountProfile, MatchDetail, MatchSummary, Position } from '@/lib/types';

@@ -13,7 +13,7 @@ export const DAY = 86400;
 const CONSTANTS_TTL_MS = 7 * 24 * 3600 * 1000;
 export const PRIVATE_MESSAGE = supportsStratz
   ? 'No public match data. Add a STRATZ token for this account in Manage accounts.'
-  : 'No public match data. This account may have "Expose Public Match Data" turned off in Dota 2. The Manta browser extension can show it with a STRATZ token.';
+  : 'No public match data. This account may have "Expose Public Match Data" turned off in Dota 2. The StatWeaver browser extension can show it with a STRATZ token.';
 export const STRATZ_EMPTY_MESSAGE = 'STRATZ returned no matches for this account.';
 export const TOKEN_EXPIRED_MESSAGE = 'STRATZ token expired or revoked. Paste a new one in Manage accounts.';
 

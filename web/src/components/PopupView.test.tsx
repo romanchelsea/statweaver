@@ -49,10 +49,10 @@ describe('PopupView', () => {
     expect(within(rows[3]).getByText('Sync failed')).toBeInTheDocument();
   });
 
-  it('opens Manta and refreshes', async () => {
+  it('opens StatWeaver and refreshes', async () => {
     const user = userEvent.setup();
     const p = renderPopup();
-    await user.click(screen.getByRole('button', { name: 'Open Manta' }));
+    await user.click(screen.getByRole('button', { name: 'Open StatWeaver' }));
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(p.onOpen).toHaveBeenCalledTimes(1);
     expect(p.onRefresh).toHaveBeenCalledTimes(1);
@@ -60,6 +60,6 @@ describe('PopupView', () => {
 
   it('asks for accounts when there are none', () => {
     renderPopup({ accounts: [] });
-    expect(screen.getByText(/No accounts yet/)).toBeInTheDocument();
+    expect(screen.getByText('No accounts yet. Open StatWeaver to add them.')).toBeInTheDocument();
   });
 });
