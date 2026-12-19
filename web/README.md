@@ -28,10 +28,10 @@ npm run build && npm start   # production check
 
 ## Deploy (GitHub + Vercel)
 
-1. Create a **public** GitHub repository (e.g. `dota2-multi-account-panel`) without a README.
+1. Create a **public** GitHub repository (e.g. `statweaver`) without a README.
 2. From the repository root, push the code:
    ```bash
-   git remote add origin https://github.com/<you>/dota2-multi-account-panel.git
+   git remote add origin https://github.com/<you>/statweaver.git
    git push -u origin main   # or the branch you want to deploy
    ```
 3. In Vercel: **Add New... > Project**, import that repository.
