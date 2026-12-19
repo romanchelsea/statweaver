@@ -85,6 +85,7 @@ export async function syncAccount(
         status: 'token-expired',
         error: TOKEN_EXPIRED_MESSAGE,
         profile: prev?.profile ?? null,
+        stratzComplete: prev?.stratzComplete,
       };
       await db.syncState.put(st);
       return st;
@@ -95,6 +96,7 @@ export async function syncAccount(
       status: 'error',
       error: e instanceof Error ? e.message : String(e),
       profile: prev?.profile ?? null,
+      stratzComplete: prev?.stratzComplete,
     };
     await db.syncState.put(st);
     return st;
@@ -111,7 +113,10 @@ async function syncFromStratz(
 ): Promise<SyncState> {
   const nowSec = now / 1000;
   onStage?.('records');
-  const newest = await db.records.where('accountId').equals(accountId).reverse().sortBy('startTime').then((r) => r[0]);
+  // Stored matches only bound the walk after a full STRATZ walk: rows from OpenDota or a failed walk may have gaps.
+  const newest = prev?.stratzComplete
+    ? await db.records.where('accountId').equals(accountId).reverse().sortBy('startTime').then((r) => r[0])
+    : undefined;
   const { profile, summaries } = await fetchStratzHistory(stratz, accountId, newest?.startTime ?? null);
 
   onStage?.('summaries');
@@ -130,6 +135,7 @@ async function syncFromStratz(
     status: total === 0 ? 'private' : 'ok',
     ...(total === 0 ? { error: STRATZ_EMPTY_MESSAGE } : {}),
     profile: profile ?? prev?.profile ?? null,
+    stratzComplete: true,
   };
   await db.syncState.put(st);
   onStage?.('done');

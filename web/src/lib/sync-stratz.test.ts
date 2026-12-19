@@ -14,7 +14,7 @@ const template = matchesFixture.player.matches[0] as StratzMatch;
 const match = (id: number, start: number): StratzMatch => ({ ...template, id, startDateTime: start });
 
 /** Serves `matches` (newest first) in take/skip pages; can be told to fail with an auth error. */
-function fakeStratz(matches: StratzMatch[], opts: { authError?: boolean } = {}) {
+function fakeStratz(matches: StratzMatch[], opts: { authError?: boolean; nullMatchesAt?: number } = {}) {
   const pages: number[] = [];
   const client: StratzClient = {
     async query<T>(_q: string, v: Record<string, unknown>): Promise<T> {
@@ -22,9 +22,8 @@ function fakeStratz(matches: StratzMatch[], opts: { authError?: boolean } = {}) 
       const skip = v.skip as number;
       const take = v.take as number;
       pages.push(skip);
-      return {
-        player: { steamAccount: matchesFixture.player.steamAccount, matches: matches.slice(skip, skip + take) },
-      } as T;
+      const page = skip === opts.nullMatchesAt ? null : matches.slice(skip, skip + take);
+      return { player: { steamAccount: matchesFixture.player.steamAccount, matches: page } } as T;
     },
   };
   return { client, pages };
@@ -103,6 +102,7 @@ describe('syncAccount with a STRATZ client', () => {
     });
     expect(st.status).toBe('token-expired');
     expect(st.error).toBe(TOKEN_EXPIRED_MESSAGE);
+    expect(st.stratzComplete).toBe(true);
     expect(st.lastSyncAt).toBe(NOW);
     expect(st.profile?.name).toBe('Owner');
     expect(await db.records.count()).toBe(5);
@@ -113,5 +113,30 @@ describe('syncAccount with a STRATZ client', () => {
     const st = await syncAccount(OWNER, { client: noOpenDota, stratz: fakeStratz([]).client, db, now: () => NOW });
     expect(st.status).toBe('private');
     expect(st.error).toBe(STRATZ_EMPTY_MESSAGE);
+  });
+
+  it('fails instead of stopping early when STRATZ returns no match list for a page', async () => {
+    const db = fresh();
+    const st = await syncAccount(OWNER, {
+      client: noOpenDota,
+      stratz: fakeStratz(history(250, sec - 100), { nullMatchesAt: 100 }).client,
+      db,
+      now: () => NOW,
+    });
+    expect(st.status).toBe('error');
+    expect(st.stratzComplete).toBeFalsy();
+  });
+
+  it('walks the whole STRATZ history until one full walk has finished', async () => {
+    const db = fresh();
+    // Earlier matches came from OpenDota: they must not stop the first STRATZ walk.
+    await db.records.put({ key: `${OWNER}:1`, accountId: OWNER, matchId: 1, startTime: sec - 50, duration: 1, win: true });
+    const first = fakeStratz(history(250, sec - 100));
+    const st = await syncAccount(OWNER, { client: noOpenDota, stratz: first.client, db, now: () => NOW });
+    expect(first.pages).toEqual([0, 100, 200]);
+    expect(st.stratzComplete).toBe(true);
+    const second = fakeStratz(history(250, sec - 100));
+    await syncAccount(OWNER, { client: noOpenDota, stratz: second.client, db, now: () => NOW, force: true });
+    expect(second.pages).toEqual([0]);
   });
 });

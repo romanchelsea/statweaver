@@ -91,4 +91,17 @@ describe('useMatchDetail for an account with a STRATZ token', () => {
     await waitFor(() => expect(result.current.data?.matchId).toBe(8));
     expect(String(fetchMock.mock.calls[0][0])).toContain('api.opendota.com');
   });
+
+  it('refetches from STRATZ when the cached detail came from OpenDota', async () => {
+    tokens.value = { '123456789': 'tok' };
+    await db.details.put({
+      matchId: 7000000003, startTime: nowSec, duration: 1, radiantWin: true, gameMode: 22, lobbyType: 7, radiantScore: 1,
+      direScore: 2, radiantGoldAdv: null, radiantXpAdv: null, players: [], fetchedAt: 1,
+    });
+    fetchMock.mockResolvedValue(ok({ data: { match: { ...matchFixture.match, startDateTime: nowSec - DAY } } }));
+    const { result } = renderHook(() => useMatchDetail(7000000003, '123456789'), { wrapper });
+    await waitFor(() => expect(result.current.data?.players[0]?.name).toBe('Owner'));
+    expect(String(fetchMock.mock.calls[0][0])).toBe('https://api.stratz.com/graphql');
+    expect((await db.details.get(7000000003))?.source).toBe('stratz');
+  });
 });

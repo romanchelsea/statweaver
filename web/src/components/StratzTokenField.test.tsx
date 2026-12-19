@@ -58,7 +58,7 @@ describe('StratzTokenField', () => {
   });
 
   it('saves a working token, shows Connected and resyncs', async () => {
-    fetchMock.mockResolvedValue(json(200, { data: { player: { steamAccount: { name: 'Owner' }, matchCount: 42 } } }));
+    fetchMock.mockResolvedValue(json(200, { data: { player: { steamAccount: { name: 'Owner' }, matches: [{ id: 1 }] } } }));
     render(<StratzTokenField accountId="123" status="ok" />);
     await paste(TOKEN);
     expect(await screen.findByText('Connected')).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe('StratzTokenField', () => {
   });
 
   it('warns but saves when STRATZ sees no matches with the token', async () => {
-    fetchMock.mockResolvedValue(json(200, { data: { player: { steamAccount: { name: 'X' }, matchCount: 0 } } }));
+    fetchMock.mockResolvedValue(json(200, { data: { player: { steamAccount: { name: 'X' }, matches: [] } } }));
     render(<StratzTokenField accountId="123" status={undefined} />);
     await paste(TOKEN);
     expect(await screen.findByText(/STRATZ sees no matches for this account with this token/i)).toBeInTheDocument();

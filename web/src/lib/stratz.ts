@@ -70,17 +70,17 @@ export function createStratzClient(opts: {
   };
 }
 
-export type VerifyResult = { ok: true; name: string | null; matchCount: number } | { ok: false; reason: 'invalid' | 'network' };
+export type VerifyResult = { ok: true; name: string | null; hasMatches: boolean } | { ok: false; reason: 'invalid' | 'network' };
 
 /** One small query to check a token before saving it. Never throws. */
 export async function verifyToken(token: string, accountId: AccountId, fetchImpl?: typeof fetch): Promise<VerifyResult> {
   const client = createStratzClient({ token, fetch: fetchImpl, gapMs: 0, maxRetries: 1 });
   try {
-    const d = await client.query<{ player: { steamAccount: { name?: string | null } | null; matchCount?: number | null } | null }>(
+    const d = await client.query<{ player: { steamAccount: { name?: string | null } | null; matches?: { id: number }[] | null } | null }>(
       Q_VERIFY,
       { id: Number(accountId) },
     );
-    return { ok: true, name: d.player?.steamAccount?.name ?? null, matchCount: d.player?.matchCount ?? 0 };
+    return { ok: true, name: d.player?.steamAccount?.name ?? null, hasMatches: !!d.player?.matches?.length };
   } catch (e) {
     // Only 401/403 means the token itself is bad; rate limits and outages are worth retrying.
     return { ok: false, reason: e instanceof StratzAuthError ? 'invalid' : 'network' };

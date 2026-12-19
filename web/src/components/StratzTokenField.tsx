@@ -37,7 +37,7 @@ export function StratzTokenField({ accountId, status }: { accountId: AccountId; 
     }
     await tokenStore.set(accountId, token);
     setValue('');
-    if (r.matchCount === 0) setMessage({ text: NO_MATCHES, error: true });
+    if (!r.hasMatches) setMessage({ text: NO_MATCHES, error: true });
     void syncAll(true);
   }
 

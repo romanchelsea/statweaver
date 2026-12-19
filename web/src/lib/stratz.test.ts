@@ -101,15 +101,21 @@ describe('verifyToken', () => {
       r instanceof Error ? Promise.reject(r) : r,
     );
 
-  it('returns the name and match count STRATZ sees for the account', async () => {
-    const f = fetchOf(json(200, { data: { player: { steamAccount: { name: 'Owner' }, matchCount: 42 } } }));
-    await expect(verifyToken(TOKEN, '123', f)).resolves.toEqual({ ok: true, name: 'Owner', matchCount: 42 });
-    expect(JSON.parse(String(f.mock.calls[0][1]?.body)).variables).toEqual({ id: 123 });
+  it('reports whether this token can see any of the account\'s matches', async () => {
+    const f = fetchOf(json(200, { data: { player: { steamAccount: { name: 'Owner' }, matches: [{ id: 1 }] } } }));
+    await expect(verifyToken(TOKEN, '123', f)).resolves.toEqual({ ok: true, name: 'Owner', hasMatches: true });
+    const body = JSON.parse(String(f.mock.calls[0][1]?.body));
+    expect(body.variables).toEqual({ id: 123 });
+    // matchCount is a public total; only the match list shows what this token unlocks.
+    expect(body.query).toContain('matches(request: { take: 1 })');
+    expect(body.query).not.toContain('matchCount');
   });
 
-  it('treats a missing player as zero matches', async () => {
-    const f = fetchOf(json(200, { data: { player: null } }));
-    await expect(verifyToken(TOKEN, '123', f)).resolves.toEqual({ ok: true, name: null, matchCount: 0 });
+  it('reports no visible matches for an empty list or a missing player', async () => {
+    const empty = fetchOf(json(200, { data: { player: { steamAccount: { name: 'B' }, matches: [] } } }));
+    await expect(verifyToken(TOKEN, '123', empty)).resolves.toEqual({ ok: true, name: 'B', hasMatches: false });
+    const missing = fetchOf(json(200, { data: { player: null } }));
+    await expect(verifyToken(TOKEN, '123', missing)).resolves.toEqual({ ok: true, name: null, hasMatches: false });
   });
 
   it('reports a rejected token as invalid', async () => {

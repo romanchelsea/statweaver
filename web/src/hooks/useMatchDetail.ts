@@ -32,16 +32,18 @@ export function useMatchDetail(
     queryFn: async (): Promise<MatchDetail> => {
       const id = matchId as number;
       const cached = await db.details.get(id);
-      if (cached) {
-        const { fetchedAt: _f, ...detail } = cached;
+      // An OpenDota copy shows a private account as anonymous, so a tokened account refetches from STRATZ.
+      if (cached && (!token || cached.source === 'stratz')) {
+        const { fetchedAt: _f, source: _s, ...detail } = cached;
         void _f;
+        void _s;
         return detail;
       }
       const detail = token
         ? stratzDetail((await createStratzClient({ token }).query<{ match: StratzMatchFull }>(Q_MATCH, { id })).match)
         : toDetail(await client.get<unknown>(`/matches/${id}`));
       if (detail.players.length > 0 && detail.startTime >= Date.now() / 1000 - DETAIL_DAYS * DAY) {
-        await db.details.put({ ...detail, fetchedAt: Date.now() });
+        await db.details.put({ ...detail, fetchedAt: Date.now(), source: token ? 'stratz' : 'opendota' });
       }
       return detail;
     },

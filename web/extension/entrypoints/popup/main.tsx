@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useLiveQuery } from 'dexie-react-hooks';
 import '@/app/globals.css';
@@ -22,11 +21,6 @@ function Popup() {
       }
       return out;
     }, [settings.accounts.join(',')]) ?? {};
-
-  // Same rule as the full page: sync on open unless the data is still fresh.
-  useEffect(() => {
-    void syncAll(false);
-  }, [syncAll]);
 
   return (
     <PopupView

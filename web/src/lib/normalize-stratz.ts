@@ -28,8 +28,9 @@ export const Q_MATCH = `query ($id: Long!) {
   }
 }`;
 
+// matchCount is a public total; the match list shows whether this token can see the account's matches.
 export const Q_VERIFY = `query ($id: Long!) {
-  player(steamAccountId: $id) { steamAccount { name } matchCount }
+  player(steamAccountId: $id) { steamAccount { name } matches(request: { take: 1 }) { id } }
 }`;
 
 export interface StratzSteamAccount {

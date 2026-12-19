@@ -7,9 +7,13 @@ export interface SyncState {
   status: 'ok' | 'private' | 'error' | 'token-expired';
   error?: string;
   profile: AccountProfile | null;
+  /** True once a full STRATZ history walk has finished; until then STRATZ syncs walk everything. */
+  stratzComplete?: boolean;
 }
 export interface StoredDetail extends MatchDetail {
   fetchedAt: number;
+  /** Where the detail came from; rows saved before STRATZ support have none (OpenDota). */
+  source?: 'opendota' | 'stratz';
 }
 
 export class D2Db extends Dexie {
