@@ -1,5 +1,3 @@
-tools/stratz-tokens.json
-stratz-probe-output.json
 .env*
 node_modules/
 .next/

@@ -1,5 +1,5 @@
 // Converts STRATZ GraphQL responses into StatWeaver's records, reusing the OpenDota converters.
-// Queries, enum tables and field mapping follow the single-file panel (index.html).
+// Queries, enum tables and field mapping were carried over from the original single-file panel.
 import { estimatePosition, toDetail, toSummary, type OdPlayerMatch } from '@/lib/normalize';
 import type { AccountId, AccountProfile, MatchDetail, MatchSummary, Position } from '@/lib/types';
 
