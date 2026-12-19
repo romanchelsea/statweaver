@@ -2,6 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor, cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import matchFixture from '@/lib/__fixtures__/stratz-match.json';
+
+const tokens = vi.hoisted(() => ({ value: {} as Record<string, string> }));
+vi.mock('@/platform', async (orig) => ({
+  ...(await orig<typeof import('@/platform')>()),
+  useTokens: () => tokens.value,
+}));
+
 import { useMatchDetail } from '@/hooks/useMatchDetail';
 import { db } from '@/lib/db';
 import { resetSettingsCache } from '@/lib/settings';
@@ -25,6 +33,7 @@ beforeEach(async () => {
   await db.details.clear();
   fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
+  tokens.value = {};
 });
 afterEach(() => {
   cleanup();
@@ -61,5 +70,25 @@ describe('useMatchDetail', () => {
     const { result } = renderHook(() => useMatchDetail(8), { wrapper });
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect(result.current.data).toBeUndefined();
+  });
+});
+
+describe('useMatchDetail for an account with a STRATZ token', () => {
+  it('fetches the match from STRATZ', async () => {
+    tokens.value = { '123456789': 'tok' };
+    fetchMock.mockResolvedValue(ok({ data: matchFixture }));
+    const { result } = renderHook(() => useMatchDetail(7000000003, '123456789'), { wrapper });
+    await waitFor(() => expect(result.current.data?.matchId).toBe(7000000003));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe('https://api.stratz.com/graphql');
+    expect(result.current.data?.players[0].name).toBe('Owner');
+  });
+
+  it('uses OpenDota for an account without a token', async () => {
+    tokens.value = { '999': 'tok' };
+    fetchMock.mockResolvedValue(ok(raw(8, nowSec - 10 * DAY)));
+    const { result } = renderHook(() => useMatchDetail(8, '111'), { wrapper });
+    await waitFor(() => expect(result.current.data?.matchId).toBe(8));
+    expect(String(fetchMock.mock.calls[0][0])).toContain('api.opendota.com');
   });
 });

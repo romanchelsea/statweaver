@@ -149,7 +149,7 @@ export function MatchTable({
                   K/D/A {open.kills}/{open.deaths}/{open.assists}
                 </DialogDescription>
               </DialogHeader>
-              <MatchDetailView matchId={open.matchId} />
+              <MatchDetailView matchId={open.matchId} accountId={open.accountId} />
             </>
           ) : null}
         </DialogContent>

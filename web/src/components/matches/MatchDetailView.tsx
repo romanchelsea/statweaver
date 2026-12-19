@@ -9,7 +9,7 @@ import { useConstants } from '@/hooks/useData';
 import { useMatchDetail } from '@/hooks/useMatchDetail';
 import { LOBBY_NAMES, MODE_NAMES, itemImageUrl, rankName } from '@/lib/dota';
 import { useSettings } from '@/lib/settings';
-import type { ItemInfo, MatchDetail, PlayerDetail } from '@/lib/types';
+import type { AccountId, ItemInfo, MatchDetail, PlayerDetail } from '@/lib/types';
 
 type Items = Record<number, ItemInfo> | undefined;
 
@@ -126,8 +126,8 @@ function advOption(m: MatchDetail) {
   };
 }
 
-export function MatchDetailView({ matchId }: { matchId: number }) {
-  const { data: m, isLoading, error } = useMatchDetail(matchId);
+export function MatchDetailView({ matchId, accountId }: { matchId: number; accountId?: AccountId }) {
+  const { data: m, isLoading, error } = useMatchDetail(matchId, accountId);
   const consts = useConstants();
   const { settings } = useSettings();
   const own = useMemo(() => new Set(settings.accounts), [settings.accounts]);
